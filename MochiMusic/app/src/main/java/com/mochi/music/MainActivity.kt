@@ -62,6 +62,7 @@ fun MochiApp(vm: PlayerViewModel = viewModel()) {
     var showPlayer by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<Pair<String, List<Track>>?>(null) }
     var showSettings by remember { mutableStateOf(false) }
+    var showStore by remember { mutableStateOf(false) }
     var openModule by remember { mutableStateOf<MochiModule?>(null) }
 
     val launcher = rememberLauncherForActivityResult(
@@ -70,9 +71,10 @@ fun MochiApp(vm: PlayerViewModel = viewModel()) {
 
     LaunchedEffect(granted) { if (granted) vm.loadTracks() }
 
-    BackHandler(enabled = showPlayer || showSettings || openModule != null || detail != null || tab != 0) {
+    BackHandler(enabled = showPlayer || showSettings || showStore || openModule != null || detail != null || tab != 0) {
         when {
             showPlayer -> showPlayer = false
+            showStore -> showStore = false
             showSettings -> showSettings = false
             openModule != null -> openModule = null
             detail != null -> detail = null
@@ -92,7 +94,8 @@ fun MochiApp(vm: PlayerViewModel = viewModel()) {
                     }
                     launcher.launch(perms.toTypedArray())
                 }
-                showSettings -> SettingsScreen { showSettings = false }
+                showStore -> MochiStoreScreen { showStore = false }
+                showSettings -> SettingsScreen(onBack = { showSettings = false }, onOpenStore = { showStore = true })
                 openModule != null -> ModuleScreen(openModule!!, vm) { openModule = null }
                 detail != null -> DetailView(detail!!.first, detail!!.second, ui, vm) { detail = null }
                 else -> when (tab) {
@@ -116,10 +119,11 @@ fun MochiApp(vm: PlayerViewModel = viewModel()) {
                     MiniPlayer(ui, vm, Modifier) { showPlayer = true }
                     Spacer(Modifier.height(8.dp))
                 }
-                NavBar(selected = if (showSettings) -1 else tab) {
+                NavBar(selected = if (showSettings || showStore) -1 else tab) {
                     tab = it
                     detail = null
                     showSettings = false
+                    showStore = false
                     openModule = null
                 }
             }
@@ -136,6 +140,7 @@ fun MochiApp(vm: PlayerViewModel = viewModel()) {
                 onNavigate = { title, list ->
                     detail = title to list
                     showSettings = false
+                    showStore = false
                     openModule = null
                     showPlayer = false
                 }

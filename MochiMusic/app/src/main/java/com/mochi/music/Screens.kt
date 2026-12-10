@@ -1,7 +1,11 @@
 package com.mochi.music
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -22,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,31 +66,58 @@ fun SectionHeader(title: String, onClick: (() -> Unit)? = null) {
 
 @Composable
 fun TrackRow(t: Track, playing: Boolean, vm: PlayerViewModel, rank: Int? = null, onClick: () -> Unit) {
+    val rowColor by animateColorAsState(
+        targetValue = if (playing) PinkDeep.copy(alpha = 0.105f) else Surface2.copy(alpha = 0.42f),
+        label = "track-row-color"
+    )
+    val titleColor by animateColorAsState(
+        targetValue = if (playing) PinkDeep else Cocoa,
+        label = "track-title-color"
+    )
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.985f else 1f, label = "track-press-scale")
+
     Row(
-        Modifier.fillMaxWidth().tap(onClick = onClick).padding(vertical = 6.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .scale(scale)
+            .clip(RoundedCornerShape(17.dp))
+            .background(rowColor)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (rank != null) {
-            Text("$rank", Modifier.width(44.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Cocoa)
+            Text("$rank", Modifier.width(28.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = CocoaSoft)
         }
-        Art(t, Modifier.size(56.dp), RoundedCornerShape(8.dp))
-        Spacer(Modifier.width(14.dp))
+        Box {
+            Art(t, Modifier.size(54.dp), RoundedCornerShape(12.dp))
+            if (playing) {
+                Box(Modifier.size(54.dp).clip(RoundedCornerShape(12.dp)).background(PinkDeep.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Equalizer, null, tint = PinkDeep, modifier = Modifier.size(25.dp))
+                }
+            }
+        }
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     t.title, Modifier.weight(1f, fill = false),
-                    fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-                    color = if (playing) PinkDeep else Cocoa,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                    fontSize = 15.sp, fontWeight = if (playing) FontWeight.Bold else FontWeight.SemiBold,
+                    color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 if (t.isFlac) {
                     Spacer(Modifier.width(6.dp))
                     FlacBadge()
                 }
             }
-            Text(t.artist, fontSize = 15.sp, color = CocoaSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(3.dp))
+            Text(t.artist, fontSize = 13.sp, color = CocoaSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(fmt(t.durationMs), fontSize = 12.sp, color = CocoaSoft)
         MoreButton(t, vm)
     }
 }

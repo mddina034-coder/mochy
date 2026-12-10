@@ -34,19 +34,19 @@ private val Presets = listOf(
 )
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onOpenStore: () -> Unit = {}) {
     val hsv = remember { FloatArray(3).also { android.graphics.Color.colorToHSV(AppSettings.accent, it) } }
     var hue by remember { mutableFloatStateOf(hsv[0]) }
     var sat by remember { mutableFloatStateOf(hsv[1].coerceIn(0.2f, 0.95f)) }
 
     fun applyCustom() =
-        AppSettings.setAccent(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, 0.97f)))
+        AppSettings.updateAccent(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, 0.97f)))
 
     fun selectPreset(argb: Int) {
         val t = FloatArray(3)
         android.graphics.Color.colorToHSV(argb, t)
         hue = t[0]; sat = t[1].coerceIn(0.2f, 0.95f)
-        AppSettings.setAccent(argb)
+        AppSettings.updateAccent(argb)
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 120.dp)) {
@@ -72,7 +72,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     Box(
                         Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
                             .background(if (sel) Surface2 else Color.Transparent)
-                            .tap { AppSettings.setMode(m) }.padding(vertical = 10.dp),
+                            .tap { AppSettings.updateMode(m) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -135,6 +135,17 @@ fun SettingsScreen(onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(24.dp))
+        Section("Mochi Store")
+        Row(
+            Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(CardColor).tap(onClick = onOpenStore).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Mochi Store", Modifier.weight(1f), color = Cocoa, fontWeight = FontWeight.SemiBold)
+            Text("Buscar funciones y actualizaciones  ›", color = PinkDeep, fontSize = 12.sp)
+        }
+        Spacer(Modifier.height(18.dp))
+
         Section("Módulos")
         Column(
             Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(CardColor)
