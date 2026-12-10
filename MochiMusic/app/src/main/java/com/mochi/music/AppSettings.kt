@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlin.jvm.JvmName
 
 /** Ajustes del usuario (se guardan en el teléfono y la interfaz reacciona al instante). */
 object AppSettings {
@@ -15,10 +16,12 @@ object AppSettings {
 
     private lateinit var prefs: SharedPreferences
 
+    @set:JvmName("setAccentProperty")
     var accent by mutableIntStateOf(DEFAULT_ACCENT)
         private set
 
     /** 0 = AMOLED (negro puro), 1 = Oscuro, 2 = Claro. */
+    @set:JvmName("setModeProperty")
     var mode by mutableIntStateOf(ThemeMode.AMOLED)
         private set
 
